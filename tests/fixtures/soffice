@@ -1,0 +1,50 @@
+#!/bin/sh
+# Stub soffice for mock tests. Understands:
+#   soffice --headless --convert-to EXT --outdir DIR INPUT
+# and writes a tiny output file DIR/<basename>.EXT
+set -eu
+
+convert_to=""
+outdir=""
+input=""
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --headless)
+      shift
+      ;;
+    --convert-to)
+      convert_to="${2:-}"
+      shift 2
+      ;;
+    --outdir)
+      outdir="${2:-}"
+      shift 2
+      ;;
+    --)
+      shift
+      break
+      ;;
+    -*)
+      shift
+      ;;
+    *)
+      input="$1"
+      shift
+      ;;
+  esac
+done
+
+if [ -z "$convert_to" ] || [ -z "$outdir" ] || [ -z "$input" ]; then
+  echo "stub soffice: expected --convert-to EXT --outdir DIR INPUT" >&2
+  exit 2
+fi
+
+# LibreOffice accepts "pdf:writer_pdf_Export"; keep the token before ':'.
+ext="${convert_to%%:*}"
+base=$(basename "$input")
+name=${base%.*}
+mkdir -p "$outdir"
+printf '%s\n' "tiny-converted" > "$outdir/${name}.${ext}"
+echo "convert $input -> $outdir/${name}.${ext}" >&2
+exit 0
