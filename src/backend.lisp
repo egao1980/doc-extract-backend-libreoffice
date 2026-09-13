@@ -45,7 +45,8 @@
           :initform +default-soffice-image+)
    (soffice :initarg :soffice
             :accessor libreoffice-soffice
-            :initform "soffice")
+            :initform "soffice"
+            :documentation "soffice argv head: a string, or a list (e.g. cmd /c stub.cmd).")
    (wall-clock :initarg :wall-clock
                :accessor libreoffice-wall-clock
                :initform +default-wall-clock+)))
@@ -101,6 +102,18 @@
                  :type (%target-extension target)
                  :defaults (uiop:ensure-directory-pathname out-dir)))
 
+(defun %soffice-argv (backend)
+  "Command prefix for soffice. A list is used as-is (Windows: cmd /c stub.cmd)."
+  (let ((s (libreoffice-soffice backend)))
+    (etypecase s
+      (string (list s))
+      (pathname (list (%namestring s)))
+      (cons (mapcar (lambda (x)
+                      (etypecase x
+                        (string x)
+                        (pathname (%namestring x))))
+                    s)))))
+
 (defun make-conversion-spec (backend input-path out-dir &key format)
   "Build the A9 SANDBOX-SPEC for a soffice convert of INPUT-PATH."
   (check-type backend libreoffice-backend)
@@ -112,11 +125,11 @@
                    input-path *default-pathname-defaults*)))
          (out (uiop:ensure-directory-pathname out-dir)))
     (make-sandbox-spec
-     :command (list (libreoffice-soffice backend)
-                    "--headless"
-                    "--convert-to" ext
-                    "--outdir" (%namestring out)
-                    (%namestring input-path))
+     :command (append (%soffice-argv backend)
+                      (list "--headless"
+                            "--convert-to" ext
+                            "--outdir" (%namestring out)
+                            (%namestring input-path)))
      :runtime (libreoffice-image backend)
      :mounts (list (list in-dir in-dir)
                    (list out out))

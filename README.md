@@ -53,8 +53,8 @@ Formats registered: `doc` `docx` `odt` `rtf` `ppt` `pptx` `odp` `xls` `xlsx` `od
 
 Default `asdf:test-system` never needs podman or a real LibreOffice.
 
-1. `tests/fixtures/soffice` is a POSIX stub that parses `--convert-to` / `--outdir` / input and writes a tiny `DIR/<basename>.<ext>` file.
-2. Tests inject A9 `native-process-backend` (trusted) with `:soffice` bound to that script, **or** a fake `compute-backend` (`recording-compute` / `failing-compute`).
+1. `tests/fixtures/soffice` is a POSIX stub (Windows: `soffice.cmd` via `cmd /c`) that parses `--convert-to` / `--outdir` / input and writes a tiny `DIR/<basename>.<ext>` file. A shebang script is not a Win32 image — CreateProcess cannot run it.
+2. Tests inject A9 `native-process-backend` (trusted) with `:soffice` bound to that stub argv, **or** a fake `compute-backend` (`recording-compute` / `failing-compute`).
 3. A `mock-extractor` returns a canned `extracted-document` / section list so the convert-then-delegate path is asserted without pdfium or HTML backends.
 
 Live convert is skipped unless `COMPUTE_BACKEND`, `COMPUTE_IMAGE`, `COMPUTE_PODMAN`, or `DOC_EXTRACT_LIBREOFFICE_LIVE` is set **and** a host `soffice` / `libreoffice` exists. Podman is not pulled into default CI.

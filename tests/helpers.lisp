@@ -8,6 +8,17 @@
   (asdf:system-relative-pathname "doc-extract-backend-libreoffice"
                                  "tests/fixtures/soffice"))
 
+(defun stub-soffice-cmd-path ()
+  (asdf:system-relative-pathname "doc-extract-backend-libreoffice"
+                                 "tests/fixtures/soffice.cmd"))
+
+(defun stub-soffice-argv ()
+  "Native-process argv head for the platform stub. Windows cannot exec a shebang
+   script; CreateProcess also will not run a .cmd as an image — use cmd /c."
+  (if (uiop:os-windows-p)
+      (list "cmd" "/c" (uiop:native-namestring (stub-soffice-cmd-path)))
+      (list (uiop:native-namestring (stub-soffice-path)))))
+
 (defun sample-rtf-path ()
   (asdf:system-relative-pathname "doc-extract-backend-libreoffice"
                                  "tests/fixtures/sample.rtf"))
@@ -127,10 +138,11 @@
     (t nil)))
 
 (defun chmod-stub ()
-  (let ((path (stub-soffice-path)))
-    (when (probe-file path)
-      (handler-case
-          (uiop:run-program (list "chmod" "+x" (uiop:native-namestring path))
-                            :ignore-error-status t)
-        (error ())))
-    path))
+  (unless (uiop:os-windows-p)
+    (let ((path (stub-soffice-path)))
+      (when (probe-file path)
+        (handler-case
+            (uiop:run-program (list "chmod" "+x" (uiop:native-namestring path))
+                              :ignore-error-status t)
+          (error ())))))
+  (stub-soffice-argv))

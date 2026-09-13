@@ -58,7 +58,7 @@
          (backend (make-libreoffice-backend
                    :compute-backend compute
                    :delegate delegate
-                   :soffice (uiop:native-namestring (stub-soffice-path))))
+                   :soffice (stub-soffice-argv)))
          (doc (doc-extract-protocol:extract-document
                backend (sample-docx-path) :format :docx)))
     (ok (doc-extract-protocol:extracted-document-p doc))
@@ -76,7 +76,7 @@
          (backend (make-libreoffice-backend
                    :compute-backend (compute-protocol:make-native-process-backend)
                    :delegate delegate
-                   :soffice (uiop:native-namestring (stub-soffice-path))))
+                   :soffice (stub-soffice-argv)))
          (sections (doc-extract-protocol:extract-sections
                     backend (sample-rtf-path) :format :rtf)))
     (ok (consp sections))
