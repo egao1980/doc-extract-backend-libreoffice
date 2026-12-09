@@ -1,7 +1,7 @@
 (defsystem "doc-extract-backend-libreoffice"
   :version "0.1.0"
   :description "LibreOffice convert-then-delegate backend for doc-extract-protocol (A9 sandbox)"
-  :author "egao1980"
+  :author "Nikolai Matiushev"
   :license "MIT"
   :depends-on ("doc-extract-protocol" "compute-protocol")
   :serial t
