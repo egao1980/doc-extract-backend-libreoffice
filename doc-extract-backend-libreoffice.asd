@@ -12,7 +12,7 @@
   :in-order-to ((test-op (test-op "doc-extract-backend-libreoffice/tests"))))
 
 (defsystem "doc-extract-backend-libreoffice/tests"
-  :depends-on ("doc-extract-backend-libreoffice" "rove")
+  :depends-on ("doc-extract-backend-libreoffice" (:version "rove" "0.15.1") (:version "rove-fixtures" "0.1.2"))
   :pathname "tests"
   :serial t
   :components ((:file "package")
